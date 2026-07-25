@@ -119,15 +119,11 @@ public class ChatService {
     }
 
     public void loadTextData() {
-
         logger.info("Loading company handbook into Vector Store...");
-
         // Read text file
         TextReader reader = new TextReader(companyHandbook);
-
         // Convert text into Spring AI Documents
         List<Document> documents = reader.get();
-
         // Split large documents into smaller chunks
         TokenTextSplitter splitter = TokenTextSplitter.builder().build();
 
