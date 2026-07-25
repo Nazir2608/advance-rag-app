@@ -36,6 +36,12 @@ public class ChatController {
         return "Company handbook loaded successfully into Vector Store.";
     }
 
+    @GetMapping("/load-pdf-data")
+    public String loadPdfData() {
+        chatService.loadPdfData();
+        return "pdf loaded successfully into Vector Store.";
+    }
+
     @GetMapping("/ask")
     public String ask(@RequestParam String query) {
         return chatService.getResponse(query, "conversation-1");

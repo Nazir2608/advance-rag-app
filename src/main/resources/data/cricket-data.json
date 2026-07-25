@@ -1,0 +1,45 @@
+[
+  {
+    "id": 1,
+    "name": "Virat Kohli",
+    "country": "India",
+    "role": "Batsman",
+    "matches": 302,
+    "runs": 14181,
+    "average": 57.88,
+    "centuries": 51,
+    "team": "Royal Challengers Bengaluru"
+  },
+  {
+    "id": 2,
+    "name": "Rohit Sharma",
+    "country": "India",
+    "role": "Batsman",
+    "matches": 273,
+    "runs": 11168,
+    "average": 48.76,
+    "centuries": 32,
+    "team": "Mumbai Indians"
+  },
+  {
+    "id": 3,
+    "name": "Jasprit Bumrah",
+    "country": "India",
+    "role": "Fast Bowler",
+    "matches": 89,
+    "wickets": 149,
+    "economy": 4.59,
+    "team": "Mumbai Indians"
+  },
+  {
+    "id": 4,
+    "name": "Joe Root",
+    "country": "England",
+    "role": "Batsman",
+    "matches": 180,
+    "runs": 6852,
+    "average": 49.65,
+    "centuries": 18,
+    "team": "England"
+  }
+]

@@ -13,6 +13,7 @@ import org.springframework.ai.rag.preretrieval.query.transformation.TranslationQ
 import org.springframework.ai.rag.retrieval.join.ConcatenationDocumentJoiner;
 import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.reader.TextReader;
+import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -40,6 +41,9 @@ public class ChatService {
 
     @Value("classpath:data/company-handbook.txt")
     private Resource companyHandbook;
+
+    @Value("classpath:data/spring-ai-guide.pdf")
+    private Resource springaipdf;
 
     // Vector database used to store and retrieve document embeddings.
     private final VectorStore vectorStore;
@@ -120,9 +124,7 @@ public class ChatService {
     }
 
     public void loadTextData() {
-
         logger.info("Loading company handbook into Vector Store...");
-
         // Read the text file
         TextReader reader = new TextReader(companyHandbook);
 
@@ -157,5 +159,25 @@ public class ChatService {
         vectorStore.add(chunks);
 
         logger.info("Successfully loaded {} chunks into Vector Store.", chunks.size());
+    }
+
+    public void loadPdfData() {
+        logger.info("Loading PDF...");
+
+        PagePdfDocumentReader reader=new PagePdfDocumentReader(springaipdf);
+
+        List<Document> documents = reader.get();
+
+        logger.info("Pages : {}", documents.size());
+
+        TokenTextSplitter splitter = TokenTextSplitter.builder().build();
+
+        List<Document> chunks = splitter.apply(documents);
+
+        logger.info("Chunks : {}", chunks.size());
+
+        vectorStore.add(chunks);
+
+        logger.info("PDF loaded successfully.");
     }
 }
