@@ -1,4 +1,5 @@
 package com.spring.ai;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -8,7 +9,7 @@ import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
-import org.springframework.ai.ollama.api.OllamaChatOptions;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -17,13 +18,7 @@ import java.util.List;
 @Configuration
 public class AiConfig {
 
-    private final Logger logger= LoggerFactory.getLogger(AiConfig.class);
-
-//    @Bean
-//    public ChatMemory chatMemory(JdbcChatMemoryRepository jdbcChatMemoryRepository) {
-//        return MessageWindowChatMemory.builder().chatMemoryRepository(jdbcChatMemoryRepository).maxMessages(10).build();
-//    }
-
+    private static final Logger logger = LoggerFactory.getLogger(AiConfig.class);
 
     @Bean
     public ChatMemory chatMemory() {
@@ -33,17 +28,28 @@ public class AiConfig {
                 .build();
     }
 
+    /**
+     * Main ChatClient
+     * Used by your application.
+     */
     @Bean
     public ChatClient chatClient(ChatClient.Builder builder, ChatMemory chatMemory) {
-        this.logger.info("Chat memory implementation: {}", chatMemory.getClass().getName());
 
-        MessageChatMemoryAdvisor messageChatMemoryAdvisor = MessageChatMemoryAdvisor.builder(chatMemory).build();
+        logger.info("Chat memory implementation: {}", chatMemory.getClass().getName());
 
         return builder
-                .defaultAdvisors(messageChatMemoryAdvisor, new SimpleLoggerAdvisor(), new SafeGuardAdvisor(List.of("game", "politics", "violence")))
-                .defaultOptions(OllamaChatOptions
-                        .builder()
-                        .temperature(0.3)
-                        .maxTokens(500)).build();
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build(), new SimpleLoggerAdvisor(), new SafeGuardAdvisor(List.of("game", "politics", "violence")))
+                .build();
+    }
+
+    /**
+     * Internal ChatClient for RAG.
+     * No memory advisor.
+     */
+    @Bean("ragChatClient")
+    public ChatClient ragChatClient(ChatModel chatModel) {
+        return ChatClient.
+                builder(chatModel)
+                .build();
     }
 }
