@@ -4,7 +4,6 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.ai.rag.generation.augmentation.ContextualQueryAugmenter;
@@ -18,7 +17,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,6 +26,7 @@ import static org.springframework.ai.chat.memory.ChatMemory.CONVERSATION_ID;
 @Service
 public class ChatService {
 
+    // Main ChatClient used for actual user conversations (Memory + Logger + SafeGuard).
     private final ChatClient chatClient;
 
     @Value("classpath:prompts/system-message.st")
@@ -36,10 +35,11 @@ public class ChatService {
     @Value("classpath:prompts/user-message.st")
     private Resource userMessage;
 
+    // Vector database used to store and retrieve document embeddings.
     private final VectorStore vectorStore;
 
+    // Dedicated ChatClient for internal RAG operations (No Chat Memory).
     private final ChatClient ragChatClient;
-
 
     private final Logger logger = LoggerFactory.getLogger(ChatService.class);
 
@@ -49,37 +49,61 @@ public class ChatService {
         this.ragChatClient = ragChatClient;
     }
 
+    // Converts plain text into Documents and stores them in the Vector Database.
     public void saveData(List<String> list) {
+        // Convert each String into a Spring AI Document.
         List<Document> documentList = list.stream().map(Document::new).collect(Collectors.toList());
-        this.vectorStore.add(documentList);
-
+        // Generate embeddings and store them in the vector database.
+        vectorStore.add(documentList);
     }
 
+    // Executes the complete Advanced RAG pipeline and returns the LLM response.
     public @Nullable String getResponse(String userQuery, String conversationId) {
 
+        // Build the Retrieval-Augmented Generation pipeline.
         var advisor = RetrievalAugmentationAdvisor.builder()
 
-                .queryTransformers(RewriteQueryTransformer.builder()
+                // Step 1: Improve the user query before retrieval.
+                .queryTransformers(
+                        // Rewrite vague queries into better search queries.
+                        RewriteQueryTransformer.builder()
                                 .chatClientBuilder(ragChatClient.mutate())
                                 .build(),
-                        TranslationQueryTransformer.builder().chatClientBuilder(ragChatClient.mutate()).targetLanguage("English").build()
 
-                )
-                .queryExpander(MultiQueryExpander.builder().chatClientBuilder(ragChatClient.mutate()).numberOfQueries(3).build())
-                .documentRetriever(
-                        VectorStoreDocumentRetriever.builder()
-                                .vectorStore(vectorStore)
-                                .topK(3)
-                                .similarityThreshold(0.3)
+                        // Translate the query into the language used by the Vector Database.
+                        TranslationQueryTransformer.builder()
+                                .chatClientBuilder(ragChatClient.mutate())
+                                .targetLanguage("English")
                                 .build()
                 )
+
+                // Step 2: Generate multiple search queries to improve retrieval accuracy.
+                .queryExpander(
+                        MultiQueryExpander.builder()
+                                .chatClientBuilder(ragChatClient.mutate())
+                                .numberOfQueries(3)
+                                .build()
+                )
+
+                // Step 3: Retrieve the most relevant documents from the Vector Database.
+                .documentRetriever(
+                        VectorStoreDocumentRetriever.builder()
+                                .vectorStore(vectorStore)          // Search this vector database.
+                                .topK(3)                           // Return top 3 matching documents.
+                                .similarityThreshold(0.3)          // Ignore documents below 30% similarity.
+                                .build()
+                )
+
+                // Step 4: Merge all retrieved documents into a single context.
                 .documentJoiner(new ConcatenationDocumentJoiner())
+
+                // Step 5: Combine retrieved context with the user's question.
                 .queryAugmenter(ContextualQueryAugmenter.builder().build())
-//                .documentPostProcessors()
+
+                // Build the complete RAG pipeline.
                 .build();
 
-
-        //actual call to llm
+        // Execute the final LLM request.
         return chatClient
                 .prompt()
                 .advisors(advisor)
