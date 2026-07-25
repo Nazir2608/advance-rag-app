@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -94,8 +95,8 @@ public class ChatService {
                 .documentRetriever(
                         VectorStoreDocumentRetriever.builder()
                                 .vectorStore(vectorStore)          // Search this vector database.
-                                .topK(3)                           // Return top 3 matching documents.
-                                .similarityThreshold(0.3)          // Ignore documents below 30% similarity.
+                                .topK(5)                           // Return top 3 matching documents.
+                         //       .similarityThreshold(0.3)          // Ignore documents below 30% similarity.
                                 .build()
                 )
 
@@ -119,17 +120,40 @@ public class ChatService {
     }
 
     public void loadTextData() {
+
         logger.info("Loading company handbook into Vector Store...");
-        // Read text file
+
+        // Read the text file
         TextReader reader = new TextReader(companyHandbook);
-        // Convert text into Spring AI Documents
+
         List<Document> documents = reader.get();
-        // Split large documents into smaller chunks
-        TokenTextSplitter splitter = TokenTextSplitter.builder().build();
 
-        List<Document> chunks = splitter.apply(documents);
+        List<Document> chunks = new ArrayList<>();
 
-        // Generate embeddings and store them in the Vector Store
+        // Create smaller chunks (800 characters)
+        final int chunkSize = 800;
+
+        for (Document document : documents) {
+
+            String text = document.getText();
+
+            for (int start = 0; start < text.length(); start += chunkSize) {
+
+                int end = Math.min(start + chunkSize, text.length());
+
+                Document chunk = new Document(text.substring(start, end));
+
+                chunks.add(chunk);
+            }
+        }
+
+        logger.info("Total Chunks Created : {}", chunks.size());
+
+        for (int i = 0; i < chunks.size(); i++) {
+            logger.info("Chunk {} Length : {}", i + 1, chunks.get(i).getText().length());
+        }
+
+        // Generate embeddings and store in Vector Store
         vectorStore.add(chunks);
 
         logger.info("Successfully loaded {} chunks into Vector Store.", chunks.size());

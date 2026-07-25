@@ -26,7 +26,7 @@ public class ChatController {
     }
 
     @GetMapping("/chat")
-    public ResponseEntity<String> getResponse(@RequestParam(value="q", required = true) String query, @RequestParam String conversationId) {
+    public ResponseEntity<String> getResponse(@RequestParam(value = "q", required = true) String query, @RequestParam String conversationId) {
         return ResponseEntity.ok(chatService.getResponse(query, conversationId));
     }
 
@@ -34,6 +34,11 @@ public class ChatController {
     public String loadTextData() {
         chatService.loadTextData();
         return "Company handbook loaded successfully into Vector Store.";
+    }
+
+    @GetMapping("/ask")
+    public String ask(@RequestParam String query) {
+        return chatService.getResponse(query, "conversation-1");
     }
 
 
