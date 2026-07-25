@@ -12,6 +12,8 @@ import org.springframework.ai.rag.preretrieval.query.transformation.RewriteQuery
 import org.springframework.ai.rag.preretrieval.query.transformation.TranslationQueryTransformer;
 import org.springframework.ai.rag.retrieval.join.ConcatenationDocumentJoiner;
 import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
+import org.springframework.ai.reader.TextReader;
+import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,6 +36,9 @@ public class ChatService {
 
     @Value("classpath:prompts/user-message.st")
     private Resource userMessage;
+
+    @Value("classpath:data/company-handbook.txt")
+    private Resource companyHandbook;
 
     // Vector database used to store and retrieve document embeddings.
     private final VectorStore vectorStore;
@@ -111,5 +116,26 @@ public class ChatService {
                 .user(userQuery)
                 .call()
                 .content();
+    }
+
+    public void loadTextData() {
+
+        logger.info("Loading company handbook into Vector Store...");
+
+        // Read text file
+        TextReader reader = new TextReader(companyHandbook);
+
+        // Convert text into Spring AI Documents
+        List<Document> documents = reader.get();
+
+        // Split large documents into smaller chunks
+        TokenTextSplitter splitter = TokenTextSplitter.builder().build();
+
+        List<Document> chunks = splitter.apply(documents);
+
+        // Generate embeddings and store them in the Vector Store
+        vectorStore.add(chunks);
+
+        logger.info("Successfully loaded {} chunks into Vector Store.", chunks.size());
     }
 }

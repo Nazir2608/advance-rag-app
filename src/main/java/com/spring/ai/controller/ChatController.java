@@ -30,4 +30,11 @@ public class ChatController {
         return ResponseEntity.ok(chatService.getResponse(query, conversationId));
     }
 
+    @GetMapping("/load-text-data")
+    public String loadTextData() {
+        chatService.loadTextData();
+        return "Company handbook loaded successfully into Vector Store.";
+    }
+
+
 }

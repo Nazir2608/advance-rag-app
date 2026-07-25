@@ -1,0 +1,301 @@
+====================================================
+LCF GROUP COMPANY HANDBOOK
+Version: 2.1
+Department: Human Resources
+====================================================
+
+SECTION 1 : COMPANY OVERVIEW
+
+The LCF Group is a global fintech organization focused on secure banking platforms,
+payment processing, wealth management, and enterprise financial solutions.
+
+The company follows Agile development methodologies and DevSecOps practices.
+
+====================================================
+SECTION 2 : WORKING HOURS
+====================================================
+
+Working Hours:
+Monday to Friday
+
+09:00 AM to 06:00 PM
+
+Employees are expected to work 8 hours daily.
+
+Late arrival beyond 30 minutes requires manager approval.
+
+====================================================
+SECTION 3 : LEAVE POLICY
+====================================================
+
+Employees are entitled to:
+
+12 Casual Leaves
+
+12 Sick Leaves
+
+30 Earned Leaves
+
+10 Public Holidays
+
+Unused Casual Leaves expire at the end of the calendar year.
+
+Earned Leaves can be carried forward up to 45 days.
+
+====================================================
+SECTION 4 : REMOTE WORK POLICY
+====================================================
+
+Employees may work remotely up to three days per week.
+
+Remote work requires manager approval.
+
+Employees must maintain internet connectivity above 100 Mbps.
+
+====================================================
+SECTION 5 : TECHNOLOGY STACK
+====================================================
+
+Backend:
+Java 21
+Spring Boot
+Spring AI
+Microservices
+Kafka
+IBM MQ
+
+Frontend:
+React
+Angular
+
+Database:
+Oracle
+PostgreSQL
+MariaDB
+MongoDB
+
+Cloud:
+AWS
+Docker
+Kubernetes
+
+====================================================
+SECTION 6 : SECURITY POLICY
+====================================================
+
+Passwords must contain:
+
+Minimum 12 characters
+
+One uppercase letter
+
+One lowercase letter
+
+One number
+
+One special character
+
+Passwords expire every 90 days.
+
+====================================================
+SECTION 7 : SOFTWARE DEVELOPMENT PROCESS
+====================================================
+
+Development Lifecycle:
+
+Requirement Analysis
+
+Design
+
+Implementation
+
+Unit Testing
+
+Integration Testing
+
+UAT
+
+Production Deployment
+
+Code reviews are mandatory.
+
+Minimum code coverage must be 80%.
+
+====================================================
+SECTION 8 : DATABASE GUIDELINES
+====================================================
+
+Always use Prepared Statements.
+
+Avoid SELECT * queries.
+
+Create indexes on frequently searched columns.
+
+Use pagination for large datasets.
+
+====================================================
+SECTION 9 : JAVA CODING STANDARDS
+====================================================
+
+Use Constructor Injection.
+
+Avoid Field Injection.
+
+Follow SOLID Principles.
+
+Prefer Composition over Inheritance.
+
+Use Java Records for immutable DTOs.
+
+====================================================
+SECTION 10 : SPRING BOOT BEST PRACTICES
+====================================================
+
+Use @Transactional only on Service classes.
+
+Avoid business logic inside Controllers.
+
+Enable Actuator.
+
+Use Micrometer for metrics.
+
+Centralize exception handling using @ControllerAdvice.
+
+====================================================
+SECTION 11 : MICROSERVICES
+====================================================
+
+Each microservice must own its database.
+
+Use Kafka for asynchronous communication.
+
+Use REST APIs for synchronous communication.
+
+Implement Circuit Breaker using Resilience4j.
+
+====================================================
+SECTION 12 : OBSERVABILITY
+====================================================
+
+Application logs must be centralized.
+
+Use Prometheus for metrics.
+
+Use Grafana dashboards.
+
+Use OpenTelemetry for distributed tracing.
+
+====================================================
+SECTION 13 : AI PLATFORM
+====================================================
+
+Enterprise AI platform uses:
+
+Spring AI
+
+Ollama
+
+Gemma
+
+MariaDB Vector Store
+
+RAG
+
+Embedding Models
+
+Chunking
+
+Metadata Filtering
+
+Query Rewriting
+
+Multi Query Expansion
+
+Prompt Engineering
+
+====================================================
+SECTION 14 : VECTOR DATABASE
+====================================================
+
+Documents are split into chunks.
+
+Each chunk is converted into an embedding.
+
+Embeddings are stored in MariaDB Vector Store.
+
+Cosine Similarity is used to retrieve relevant chunks.
+
+Top K retrieval returns the most similar documents.
+
+====================================================
+SECTION 15 : ETL PIPELINE
+====================================================
+
+Data ingestion follows the ETL process.
+
+Step 1:
+Extract documents from PDF, Word, CSV, Database, APIs, and Text files.
+
+Step 2:
+Transform documents by:
+
+Cleaning text
+
+Removing headers
+
+Removing footers
+
+Splitting into chunks
+
+Adding metadata
+
+Generating embeddings
+
+Step 3:
+Load embeddings into the Vector Database.
+
+====================================================
+SECTION 16 : RAG PIPELINE
+====================================================
+
+User Question
+
+↓
+
+Rewrite Query
+
+↓
+
+Generate Multiple Queries
+
+↓
+
+Embedding Generation
+
+↓
+
+Vector Search
+
+↓
+
+Retrieve Top Documents
+
+↓
+
+Merge Context
+
+↓
+
+Build Final Prompt
+
+↓
+
+LLM
+
+↓
+
+Answer
+
+====================================================
+END OF DOCUMENT
+====================================================
