@@ -1,5 +1,6 @@
 package com.spring.ai.service;
 
+import com.spring.ai.dto.CricketPlayer;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,9 +21,13 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import static org.springframework.ai.chat.memory.ChatMemory.CONVERSATION_ID;
@@ -45,18 +50,24 @@ public class ChatService {
     @Value("classpath:data/spring-ai-guide.pdf")
     private Resource springaipdf;
 
+    @Value("classpath:data/cricket-data.json")
+    private Resource cricketJson;
+
     // Vector database used to store and retrieve document embeddings.
     private final VectorStore vectorStore;
 
     // Dedicated ChatClient for internal RAG operations (No Chat Memory).
     private final ChatClient ragChatClient;
 
+    private final ObjectMapper objectMapper;
+
     private final Logger logger = LoggerFactory.getLogger(ChatService.class);
 
-    public ChatService(ChatClient chatClient, VectorStore vectorStore, @Qualifier("ragChatClient") ChatClient ragChatClient) {
+    public ChatService(ChatClient chatClient, VectorStore vectorStore, @Qualifier("ragChatClient") ChatClient ragChatClient, ObjectMapper objectMapper) {
         this.chatClient = chatClient;
         this.vectorStore = vectorStore;
         this.ragChatClient = ragChatClient;
+        this.objectMapper = objectMapper;
     }
 
     // Converts plain text into Documents and stores them in the Vector Database.
@@ -179,5 +190,50 @@ public class ChatService {
         vectorStore.add(chunks);
 
         logger.info("PDF loaded successfully.");
+    }
+
+    public void loadJsonData() throws IOException {
+
+        logger.info("Loading Cricket JSON...");
+
+        List<CricketPlayer> players = objectMapper.readValue(cricketJson.getInputStream(), new TypeReference<List<CricketPlayer>>() {});
+
+        List<Document> documents = new ArrayList<>();
+
+        for (CricketPlayer player : players) {
+
+            String content = """
+                Player Name : %s
+                Country : %s
+                Role : %s
+                Matches : %s
+                Runs : %s
+                Average : %s
+                Centuries : %s
+                Wickets : %s
+                Economy : %s
+                Team : %s
+                """.formatted(
+                    player.name(),
+                    player.country(),
+                    player.role(),
+                    player.matches(),
+                    player.runs(),
+                    player.average(),
+                    player.centuries(),
+                    player.wickets(),
+                    player.economy(),
+                    player.team()
+            );
+
+            Document document = new Document(content,
+                    Map.of("player", player.name(), "country", player.country(), "role", player.role()));
+
+            documents.add(document);
+        }
+
+        vectorStore.add(documents);
+
+        logger.info("Loaded {} cricket players.", documents.size());
     }
 }

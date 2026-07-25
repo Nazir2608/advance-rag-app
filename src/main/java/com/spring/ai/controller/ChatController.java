@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
+import java.io.IOException;
+
 @RestController
 @RequestMapping
 public class ChatController {
@@ -45,6 +47,12 @@ public class ChatController {
     @GetMapping("/ask")
     public String ask(@RequestParam String query) {
         return chatService.getResponse(query, "conversation-1");
+    }
+
+    @GetMapping("/load-json")
+    public String loadJson() throws IOException {
+        chatService.loadJsonData();
+        return "Cricket JSON Loaded Successfully";
     }
 
 
